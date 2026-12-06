@@ -31,6 +31,18 @@ export type MapLayerId = (typeof MAP_LAYERS)[number]['id'];
 const MAX_FULL_PINS = 90;
 const MAX_QUERY = 400;
 
+/**
+ * Viewports wider than this delta are "broad" (continental-scale): hundreds of
+ * custom-view markers made the first paint janky enough to stall the
+ * follow-user camera animation, so broad views load fewer rows and render only
+ * a handful of context dots — no pins. A national map doesn't need pins anyway.
+ */
+const BROAD_ZOOM_DELTA = 3;
+const BROAD_QUERY = 120;
+const BROAD_DOT_CAP = 50;
+/** Hard cap on context dots at street zoom, so dense cities stay smooth. */
+const MAX_DOT_CAP = 80;
+
 export type WaymarkMapHandle = {
   animateTo: (lat: number, lon: number, zoomDeltaDeg?: number) => void;
   refresh: () => void;
@@ -100,13 +112,14 @@ export const WaymarkMap = forwardRef<WaymarkMapHandle, WaymarkMapProps>(function
     // A little padding so pins are already loaded just off-screen when panning.
     const padLat = region.latitudeDelta * 0.6;
     const padLon = region.longitudeDelta * 0.6;
+    const limit = region.latitudeDelta > BROAD_ZOOM_DELTA ? BROAD_QUERY : MAX_QUERY;
     try {
       const rows = await getMarkersInBounds(
         region.latitude - padLat,
         region.longitude - padLon,
         region.latitude + padLat,
         region.longitude + padLon,
-        MAX_QUERY,
+        limit,
       );
       // A slower earlier query must not overwrite a newer result.
       if (token !== queryToken.current) return;
@@ -125,9 +138,12 @@ export const WaymarkMap = forwardRef<WaymarkMapHandle, WaymarkMapProps>(function
   );
 
   // The first GPS fix moves the camera; after that the user is in charge of
-  // where the map is looking, so this deliberately never fires again.
+  // where the map is looking, so this deliberately never fires again. It is
+  // called from both the position effect and onMapReady: whichever lands last
+  // performs the snap, so a fix that arrives before the surface is ready (or
+  // vice versa) still gets centered.
   const hasCenteredOnUser = useRef(false);
-  useEffect(() => {
+  const snapToUser = useCallback(() => {
     if (!followUser || hasCenteredOnUser.current || !userPosition) return;
     hasCenteredOnUser.current = true;
     mapRef.current?.animateToRegion(
@@ -140,6 +156,9 @@ export const WaymarkMap = forwardRef<WaymarkMapHandle, WaymarkMapProps>(function
       900,
     );
   }, [followUser, userPosition]);
+  useEffect(() => {
+    snapToUser();
+  }, [snapToUser]);
 
   useImperativeHandle(
     ref,
@@ -161,15 +180,25 @@ export const WaymarkMap = forwardRef<WaymarkMapHandle, WaymarkMapProps>(function
   );
 
   // Nearest-to-center markers get full pins; the rest become context dots.
+  // Broad views get dots only, and both pin and dot counts stay capped so the
+  // native view hierarchy never carries hundreds of custom markers.
   const { pins, dots } = useMemo(() => {
-    if (markers.length <= MAX_FULL_PINS) return { pins: markers, dots: [] as MarkerRecord[] };
     const { latitude, longitude } = regionRef.current;
     const ranked = [...markers].sort((a, b) => {
       const da = (a.lat - latitude) ** 2 + (a.lon - longitude) ** 2;
       const db = (b.lat - latitude) ** 2 + (b.lon - longitude) ** 2;
       return da - db;
     });
-    return { pins: ranked.slice(0, MAX_FULL_PINS), dots: ranked.slice(MAX_FULL_PINS) };
+    if (regionRef.current.latitudeDelta > BROAD_ZOOM_DELTA) {
+      return { pins: [] as MarkerRecord[], dots: ranked.slice(0, BROAD_DOT_CAP) };
+    }
+    if (markers.length <= MAX_FULL_PINS) {
+      return { pins: markers, dots: [] as MarkerRecord[] };
+    }
+    return {
+      pins: ranked.slice(0, MAX_FULL_PINS),
+      dots: ranked.slice(MAX_FULL_PINS, MAX_FULL_PINS + MAX_DOT_CAP),
+    };
   }, [markers]);
 
   const handleMapPress = useCallback(
@@ -185,7 +214,10 @@ export const WaymarkMap = forwardRef<WaymarkMapHandle, WaymarkMapProps>(function
       style={StyleSheet.absoluteFill}
       initialRegion={initialRegion ?? DEFAULT_REGION}
       onRegionChangeComplete={onRegionChangeComplete}
-      onMapReady={() => void loadForRegion(regionRef.current)}
+      onMapReady={() => {
+        void loadForRegion(regionRef.current);
+        snapToUser();
+      }}
       onPress={handleMapPress}
       mapType={source.mapType}
       // Satellite and terrain carry their own imagery; restyling them would
