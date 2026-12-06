@@ -164,7 +164,7 @@ export default function SettingsScreen() {
           <Button
             label="Download / update data"
             variant="secondary"
-            onPress={() => router.push('/setup')}
+            onPress={() => router.push('/setup?refresh=1')}
             style={styles.flex}
           />
         </View>

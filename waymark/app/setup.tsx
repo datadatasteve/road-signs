@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FONTS, RADIUS, SMALL_CAPS, SPACE, TYPE } from '@/constants/design';
@@ -19,6 +19,11 @@ import { importAllMarkers, needsInitialImport, type SyncProgress } from '@/servi
 export default function SetupScreen() {
   const c = useColors();
   const insets = useSafeAreaInsets();
+  // Settings → "Download / update data" pushes /setup?refresh=1. Without the
+  // flag this screen is first-launch only and bounces a non-empty database
+  // straight back into the app (setup → onboarding → tabs/map).
+  const { refresh } = useLocalSearchParams<{ refresh?: string }>();
+  const isRefresh = refresh === '1';
 
   const [progress, setProgress] = useState<SyncProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,23 +57,29 @@ export default function SetupScreen() {
     if (startedRef.current) return;
     startedRef.current = true;
     void (async () => {
-      if (!(await needsInitialImport())) {
+      if (!isRefresh && !(await needsInitialImport())) {
         router.replace('/onboarding');
         return;
       }
       await start();
     })();
     return () => abortRef.current?.abort();
-  }, [start]);
+  }, [start, isRefresh]);
 
   const pct = Math.round((progress?.fraction ?? 0) * 100);
   const running = !!progress && !done && !error && progress.phase !== 'done';
+  // First launch continues into onboarding; a refresh returns where it came from.
+  const leave = () => (isRefresh ? router.back() : router.replace('/onboarding'));
 
   return (
     <View style={[styles.screen, { backgroundColor: c.bg, paddingTop: insets.top + SPACE.xxl }]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={[styles.eyebrow, { color: c.gold }]}>First Launch</Text>
-        <Text style={[styles.title, { color: c.ink }]}>Downloading marker data</Text>
+        <Text style={[styles.eyebrow, { color: c.gold }]}>
+          {isRefresh ? 'Marker data' : 'First Launch'}
+        </Text>
+        <Text style={[styles.title, { color: c.ink }]}>
+          {isRefresh ? 'Updating marker data' : 'Downloading marker data'}
+        </Text>
         <Text style={[styles.sub, { color: c.ink2 }]}>
           Waymark is pulling every US historical marker from OpenStreetMap into a database on this
           phone. It only happens once — after this, the app works with no signal at all.
@@ -114,15 +125,11 @@ export default function SetupScreen() {
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + SPACE.xl }]}>
         {done ? (
-          <Button label="Continue" variant="primary" onPress={() => router.replace('/onboarding')} />
+          <Button label="Continue" variant="primary" onPress={leave} />
         ) : error ? (
           <>
             <Button label="Try Again" variant="primary" onPress={() => void start()} />
-            <Button
-              label="Skip for now"
-              variant="ghost"
-              onPress={() => router.replace('/onboarding')}
-            />
+            <Button label="Skip for now" variant="ghost" onPress={leave} />
           </>
         ) : (
           <Button
@@ -131,7 +138,7 @@ export default function SetupScreen() {
             disabled={(progress?.markersImported ?? 0) === 0}
             onPress={() => {
               abortRef.current?.abort();
-              router.replace('/onboarding');
+              leave();
             }}
           />
         )}
