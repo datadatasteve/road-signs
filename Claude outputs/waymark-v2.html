@@ -1,0 +1,934 @@
+<title>Waymark</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap">
+<style>
+/* ── tokens ─────────────────────────────────────────────────────────── */
+:root {
+  --bg:       #F0E8D8;
+  --bg2:      #E4DACA;
+  --surf:     #FAF6EE;
+  --surf2:    #FFFFFF;
+  --ink:      #1A1612;
+  --ink2:     #7A6E60;
+  --ink3:     #B0A898;
+  --gold:     #B8922A;
+  --gold-lt:  #D4AA45;
+  --gold-dim: rgba(184,146,42,.14);
+  --sage:     #4E7A54;
+  --pa-blue:  #003087;
+  --nav-bg:   rgba(240,232,216,.92);
+  --border:   rgba(0,0,0,.08);
+  --border-g: rgba(184,146,42,.22);
+  --serif:    'Cormorant Garamond', Georgia, serif;
+  --sans:     'DM Sans', system-ui, sans-serif;
+  --mono:     'Menlo', 'Monaco', monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:       #0F0D0A;
+    --bg2:      #0A0806;
+    --surf:     #1C1914;
+    --surf2:    #252018;
+    --ink:      #F0E8D8;
+    --ink2:     #9E9080;
+    --ink3:     #5A5248;
+    --gold:     #C9A84C;
+    --gold-lt:  #E0C06A;
+    --gold-dim: rgba(201,168,76,.13);
+    --sage:     #7A9B80;
+    --nav-bg:   rgba(15,13,10,.92);
+    --border:   rgba(255,255,255,.07);
+    --border-g: rgba(201,168,76,.20);
+  }
+}
+:root[data-theme="dark"] {
+  --bg:       #0F0D0A;
+  --bg2:      #0A0806;
+  --surf:     #1C1914;
+  --surf2:    #252018;
+  --ink:      #F0E8D8;
+  --ink2:     #9E9080;
+  --ink3:     #5A5248;
+  --gold:     #C9A84C;
+  --gold-lt:  #E0C06A;
+  --gold-dim: rgba(201,168,76,.13);
+  --sage:     #7A9B80;
+  --nav-bg:   rgba(15,13,10,.92);
+  --border:   rgba(255,255,255,.07);
+  --border-g: rgba(201,168,76,.20);
+}
+:root[data-theme="light"] {
+  --bg:       #F0E8D8;
+  --bg2:      #E4DACA;
+  --surf:     #FAF6EE;
+  --surf2:    #FFFFFF;
+  --ink:      #1A1612;
+  --ink2:     #7A6E60;
+  --ink3:     #B0A898;
+  --gold:     #B8922A;
+  --gold-lt:  #D4AA45;
+  --gold-dim: rgba(184,146,42,.14);
+  --sage:     #4E7A54;
+  --nav-bg:   rgba(240,232,216,.92);
+  --border:   rgba(0,0,0,.08);
+  --border-g: rgba(184,146,42,.22);
+}
+
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--bg2);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 16px 48px;
+  gap: 20px;
+}
+
+/* ── page controls ──────────────────────────────────────────────────── */
+.controls { display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:680px; }
+.app-title { font-family:var(--serif);font-size:22px;font-weight:500;color:var(--ink);letter-spacing:.04em; }
+.app-title span { color:var(--gold); }
+.screen-tabs { display:flex;gap:5px;flex-wrap:wrap;justify-content:center; }
+.stab { padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surf);color:var(--ink2);font-family:var(--sans);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s; }
+.stab:hover { color:var(--ink);border-color:var(--border-g); }
+.stab.active { background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600; }
+.theme-row { display:flex;gap:5px;align-items:center; }
+.tlabel { font-size:11px;color:var(--ink2);margin-right:2px; }
+.ttab { padding:4px 10px;border-radius:16px;border:1px solid var(--border);background:transparent;color:var(--ink2);font-family:var(--sans);font-size:11px;font-weight:500;cursor:pointer;transition:all .15s; }
+.ttab.active { background:var(--surf);color:var(--ink); }
+
+/* ── phone frame ────────────────────────────────────────────────────── */
+.phone { width:320px;height:660px;background:#111;border-radius:44px;padding:3px;box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);position:relative; }
+.phone-inner { width:100%;height:100%;border-radius:42px;background:var(--bg);overflow:hidden;position:relative; }
+.island { position:absolute;top:12px;left:50%;transform:translateX(-50%);width:90px;height:26px;background:#111;border-radius:20px;z-index:100; }
+.status-bar { position:absolute;top:0;left:0;right:0;height:50px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 22px 6px;z-index:90;pointer-events:none; }
+.status-time { font-size:13px;font-weight:600;color:var(--ink); }
+.status-icons { display:flex;gap:5px;align-items:center; }
+
+/* ── screen system ──────────────────────────────────────────────────── */
+.screen { position:absolute;inset:0;overflow:hidden;display:none;border-radius:42px; }
+.screen.active { display:block; }
+.map-fill { position:absolute;inset:0;width:100%;height:100%; }
+
+/* ── nav bar ─────────────────────────────────────────────────────────  */
+/* Gold keyline = direct lift of the horizontal border rule on every PA historical marker */
+.nav-bar { position:absolute;bottom:0;left:0;right:0;height:74px;background:var(--nav-bg);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-top:1.5px solid var(--gold);display:flex;align-items:flex-start;justify-content:space-around;padding-top:10px;z-index:50; }
+.nav-item { display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;opacity:.45;transition:opacity .15s;flex:1; }
+.nav-item.active { opacity:1; }
+.nav-item.active .nav-label { color:var(--gold); }
+.nav-label { font-size:10px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2); }
+.nav-dot { width:4px;height:4px;border-radius:50%;background:var(--gold);margin-top:-2px;opacity:0; }
+.nav-item.active .nav-dot { opacity:1; }
+
+/* ── shared components ──────────────────────────────────────────────── */
+.search-bar { position:absolute;top:58px;left:14px;right:14px;height:40px;background:var(--surf);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:9px;padding:0 12px;z-index:20;box-shadow:0 2px 12px rgba(0,0,0,.18); }
+.search-ph { flex:1;font-family:var(--sans);font-size:14px;color:var(--ink2); }
+.layer-btn { position:absolute;top:108px;right:14px;width:38px;height:38px;background:var(--surf);border:1px solid var(--border);border-radius:9px;display:flex;align-items:center;justify-content:center;z-index:20;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.18); }
+
+.badge { display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:4px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase; }
+.badge-pa { background:#003087;color:#C9A84C; }
+.badge-era { background:var(--gold-dim);color:var(--gold);border:1px solid var(--border-g); }
+
+.marker-name { font-family:var(--serif);font-size:22px;font-weight:500;color:var(--ink);line-height:1.2;text-wrap:balance; }
+.marker-name-lg { font-family:var(--serif);font-size:26px;font-weight:500;line-height:1.15;color:var(--ink);text-wrap:balance; }
+.desc { font-size:13px;line-height:1.55;color:var(--ink2); }
+
+.btn-row { display:flex;gap:7px; }
+.btn { flex:1;height:36px;border-radius:8px;font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;border:none;display:flex;align-items:center;justify-content:center;gap:5px;letter-spacing:.02em; }
+.btn-primary { background:var(--gold);color:#fff; }
+.btn-ghost { background:var(--surf2);color:var(--ink);border:1px solid var(--border); }
+.btn-outline { background:transparent;border:1px solid var(--border);color:var(--ink2); }
+
+.dist-pill { display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 6px;background:var(--gold-dim);border:1px solid var(--border-g);border-radius:20px;font-size:11px;font-weight:600;color:var(--gold); }
+.sh-handle { width:36px;height:4px;background:var(--ink3);border-radius:2px;margin:0 auto 12px;opacity:.35; }
+
+/* TTS wave */
+.tts-wave { display:flex;align-items:center;gap:3px;height:18px; }
+.tts-bar { width:3px;border-radius:2px;background:var(--gold);animation:wave 1.1s ease-in-out infinite; }
+.tts-bar:nth-child(1){height:6px;animation-delay:0s}
+.tts-bar:nth-child(2){height:12px;animation-delay:.15s}
+.tts-bar:nth-child(3){height:16px;animation-delay:.05s}
+.tts-bar:nth-child(4){height:10px;animation-delay:.2s}
+.tts-bar:nth-child(5){height:6px;animation-delay:.1s}
+@keyframes wave{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.6)}}
+
+.mic-pip { display:flex;align-items:center;gap:5px;padding:4px 10px 4px 6px;background:var(--surf);border:1px solid var(--border);border-radius:20px;font-size:11px;font-weight:500;color:var(--ink2);box-shadow:0 2px 8px rgba(0,0,0,.15); }
+.mic-dot { width:7px;height:7px;border-radius:50%;background:#C04444;animation:blink 1.4s ease-in-out infinite; }
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes pulse-ring{0%{transform:scale(1);opacity:.5}100%{transform:scale(2.4);opacity:0}}
+.pulse-ring { animation:pulse-ring 2s ease-out infinite; }
+
+/* ── topbar (non-map screens) ───────────────────────────────────────── */
+.topbar { position:absolute;top:0;left:0;right:0;height:52px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 8px;background:var(--surf);border-bottom:1px solid var(--border);z-index:40; }
+.back-btn { display:flex;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--gold);cursor:pointer; }
+.topbar-title { position:absolute;left:50%;transform:translateX(-50%);font-size:15px;font-weight:600;color:var(--ink);bottom:8px; }
+
+/* ── explore screen ─────────────────────────────────────────────────── */
+.explore-top { padding:60px 16px 12px;background:var(--surf);border-bottom:1px solid var(--border); }
+.explore-search { height:42px;background:var(--bg);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:9px;padding:0 12px;margin-bottom:12px; }
+.filter-chips { display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none; }
+.filter-chips::-webkit-scrollbar { display:none; }
+.chip { white-space:nowrap;padding:5px 12px;border-radius:5px;border:1px solid var(--border);font-family:var(--sans);font-size:11px;font-weight:500;cursor:pointer;color:var(--ink2);background:var(--surf2);letter-spacing:.02em; }
+.chip.active { background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600; }
+.results-header { display:flex;justify-content:space-between;align-items:center;padding:10px 16px; }
+.results-count { font-size:12px;color:var(--ink2);font-weight:500; }
+.sort-btn { font-size:11px;color:var(--gold);font-weight:600; }
+.results-list { overflow-y:auto;padding:0 12px 80px;display:flex;flex-direction:column;gap:6px;scrollbar-width:none;max-height:380px; }
+.results-list::-webkit-scrollbar { display:none; }
+.result-card { background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:11px 12px;display:flex;gap:10px;align-items:flex-start; }
+.result-name { font-family:var(--serif);font-size:16px;font-weight:500;color:var(--ink);line-height:1.2;margin-bottom:3px; }
+.result-meta { font-size:11px;color:var(--ink2);display:flex;align-items:center;gap:6px; }
+.rdot { width:3px;height:3px;border-radius:50%;background:var(--ink3); }
+
+/* ── detail screen ──────────────────────────────────────────────────── */
+.detail-scroll { overflow-y:auto;padding-top:52px;padding-bottom:80px;height:100%;scrollbar-width:none; }
+.detail-scroll::-webkit-scrollbar { display:none; }
+.sign-graphic { margin:14px 20px 0;border-radius:5px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 4px 20px rgba(0,0,0,.2),0 0 0 4px var(--bg); }
+.detail-body { padding:14px 20px 0; }
+.detail-coords { font-family:var(--mono);font-size:10px;color:var(--ink3);letter-spacing:.04em;margin-bottom:6px; }
+.detail-desc { font-size:13.5px;line-height:1.6;color:var(--ink2);margin:10px 0 14px; }
+.detail-credit { font-size:11px;color:var(--ink3);padding-top:10px;border-top:1px solid var(--border);margin-bottom:12px; }
+.inapp-note { font-size:10px;color:var(--ink3);text-align:center;padding:8px; }
+.inapp-note a { color:var(--gold); }
+
+/* ── alert banner ───────────────────────────────────────────────────── */
+.alert-banner { position:absolute;bottom:74px;left:0;right:0;background:var(--surf);border-top:1.5px solid var(--gold);padding:12px 16px 14px;z-index:30; }
+.alert-approaching { font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:4px; }
+.alert-tts-row { display:flex;align-items:center;justify-content:space-between;margin:8px 0; }
+.voice-hints { margin-top:10px;padding:7px 10px;background:var(--bg2);border-radius:7px; }
+.voice-hint-label { font-size:10px;color:var(--ink3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px; }
+.voice-cmds { display:flex;gap:5px;flex-wrap:wrap; }
+.vcmd { padding:2px 8px;background:var(--surf2);border:1px solid var(--border);border-radius:4px;font-size:10px;font-weight:500;color:var(--ink2);font-style:italic; }
+
+/* ── pin sheet (screen 1) ───────────────────────────────────────────── */
+.pin-sheet { position:absolute;left:0;right:0;bottom:74px;background:var(--surf);border-top:1.5px solid var(--gold);border-radius:18px 18px 0 0;padding:10px 16px 14px;z-index:30; }
+
+/* ── nav panel (screen 4) ───────────────────────────────────────────── */
+.nav-panel { position:absolute;top:0;left:0;right:0;background:var(--surf);border-bottom:1.5px solid var(--gold);padding:52px 16px 12px;z-index:30; }
+.turn-row { display:flex;align-items:center;gap:12px;margin-bottom:10px; }
+.turn-icon { width:36px;height:36px;background:var(--gold-dim);border:1px solid var(--border-g);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+.turn-street { font-size:16px;font-weight:600;color:var(--ink); }
+.turn-sub { font-size:12px;color:var(--ink2);margin-top:1px; }
+.route-prog { height:3px;background:var(--border);border-radius:2px;margin:0 0 8px;overflow:hidden; }
+.route-bar { height:100%;width:38%;background:linear-gradient(90deg,var(--gold),var(--gold-lt));border-radius:2px; }
+.nav-meta { display:flex;justify-content:space-between;font-size:11px;color:var(--ink2);font-weight:500; }
+.pass-card { position:absolute;bottom:74px;left:14px;right:14px;background:var(--surf);border:1.5px solid var(--border-g);border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:10px;z-index:30; }
+.pass-thumb { width:42px;height:52px;border-radius:4px;flex-shrink:0;overflow:hidden;border:1px solid var(--border-g); }
+.pass-arriving { font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--sage);margin-bottom:2px; }
+.pass-name { font-family:var(--serif);font-size:15px;font-weight:500;color:var(--ink);line-height:1.2; }
+
+/* ── settings ───────────────────────────────────────────────────────── */
+.settings-scroll { overflow-y:auto;padding:60px 16px 80px;height:100%;scrollbar-width:none; }
+.settings-scroll::-webkit-scrollbar { display:none; }
+.settings-section { margin-bottom:20px; }
+.settings-label { font-size:10px;font-weight:600;letter-spacing:.10em;text-transform:uppercase;color:var(--ink3);margin-bottom:7px;padding-left:4px; }
+.settings-row { background:var(--surf);border:1px solid var(--border);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;margin-bottom:0; }
+.settings-row:first-of-type { border-radius:10px 10px 0 0; }
+.settings-row+.settings-row { border-top:none; }
+.settings-row:last-child,.settings-row:only-of-type { border-radius:0 0 10px 10px; }
+.settings-row:only-of-type { border-radius:10px; }
+.row-label { font-size:13.5px;color:var(--ink); }
+.row-sub { font-size:11px;color:var(--ink2);margin-top:1px; }
+.toggle { width:38px;height:22px;background:var(--gold);border-radius:11px;position:relative;cursor:pointer;flex-shrink:0; }
+.toggle::after { content:'';position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#fff; }
+.toggle.off { background:var(--ink3); }
+.toggle.off::after { right:auto;left:2px; }
+.seg { display:flex;background:var(--bg2);border-radius:7px;padding:3px;gap:2px; }
+.seg-opt { flex:1;padding:4px 6px;border-radius:5px;font-size:11px;font-weight:500;text-align:center;cursor:pointer;color:var(--ink2); }
+.seg-opt.active { background:var(--surf2);color:var(--gold);font-weight:600; }
+.zone-chips { display:flex;flex-wrap:wrap;gap:5px;margin-top:8px; }
+.zone-chip { display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--surf2);border:1px solid var(--border);border-radius:20px;font-size:12px;font-weight:500;color:var(--ink); }
+.zone-x { color:var(--ink3);font-weight:600;cursor:pointer; }
+</style>
+
+<div class="controls">
+  <div class="app-title">Way<span>mark</span></div>
+  <div class="screen-tabs">
+    <button class="stab active" onclick="showS(0,this)">Map</button>
+    <button class="stab" onclick="showS(1,this)">Pin Selected</button>
+    <button class="stab" onclick="showS(2,this)">Explore</button>
+    <button class="stab" onclick="showS(3,this)">Alert</button>
+    <button class="stab" onclick="showS(4,this)">Navigation</button>
+    <button class="stab" onclick="showS(5,this)">Marker Detail</button>
+    <button class="stab" onclick="showS(6,this)">Settings</button>
+  </div>
+  <div class="theme-row">
+    <span class="tlabel">Theme:</span>
+    <button class="ttab" onclick="setT('light',this)">Light</button>
+    <button class="ttab active" onclick="setT('',this)">System</button>
+    <button class="ttab" onclick="setT('dark',this)">Dark</button>
+  </div>
+</div>
+
+<div class="phone">
+<div class="phone-inner">
+  <div class="island"></div>
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="var(--ink)"><rect x="0" y="3" width="3" height="8" rx="1" opacity=".4"/><rect x="4.5" y="2" width="3" height="9" rx="1" opacity=".6"/><rect x="9" y="0" width="3" height="11" rx="1" opacity=".8"/><rect x="13.5" y="0" width="2.5" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="var(--ink)"><path d="M8 2.5C10.2 2.5 12.2 3.4 13.6 4.9L15 3.5C13.2 1.6 10.7.5 8 .5s-5.2 1.1-7 3l1.4 1.4C3.8 3.4 5.8 2.5 8 2.5z" opacity=".6"/><path d="M8 5.5c1.4 0 2.6.6 3.5 1.5L13 5.5C11.7 4.2 9.9 3.5 8 3.5S4.3 4.2 3 5.5l1.5 1.5C5.4 6.1 6.6 5.5 8 5.5z" opacity=".8"/><circle cx="8" cy="9.5" r="1.5"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="var(--ink)" stroke-opacity=".35"/><rect x="1.5" y="1.5" width="16" height="9" rx="2.5" fill="var(--ink)"/><path d="M23 4v4a2 2 0 000-4z" fill="var(--ink)" opacity=".4"/></svg>
+    </div>
+  </div>
+
+<!-- shared nav SVG icon fragments defined once -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <g id="ico-map"><rect x="2" y="10" width="7" height="8" rx="1.5"/><rect x="11" y="6" width="7" height="12" rx="1.5" opacity=".6"/><path d="M1 10L10 3l9 7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+    <g id="ico-explore"><circle cx="10" cy="10" r="7.5" fill="none" stroke-width="1.5"/><circle cx="10" cy="10" r="2"/><line x1="10" y1="2.5" x2="10" y2="5.5" stroke-width="1.5" stroke-linecap="round"/><line x1="10" y1="14.5" x2="10" y2="17.5" stroke-width="1.5" stroke-linecap="round"/><line x1="2.5" y1="10" x2="5.5" y2="10" stroke-width="1.5" stroke-linecap="round"/><line x1="14.5" y1="10" x2="17.5" y2="10" stroke-width="1.5" stroke-linecap="round"/></g>
+    <g id="ico-saved"><path d="M5 3h10a1 1 0 011 1v12l-6-3-6 3V4a1 1 0 011-1z" fill="none" stroke-width="1.5" stroke-linejoin="round"/></g>
+    <g id="ico-settings"><circle cx="10" cy="10" r="7.5" fill="none" stroke-width="1.5"/><circle cx="10" cy="7" r="2" fill="none" stroke-width="1.5"/><path d="M5.5 17c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4" fill="none" stroke-width="1.5" stroke-linecap="round"/></g>
+  </defs>
+</svg>
+
+<!-- ══ MAP SVG (reused across map screens) ════════════════════════════
+     Defined as a JS template string so we emit it per screen without repeating all attributes -->
+
+<!-- ══ SCREEN 0: Map Browsing ════════════════════════════════════════ -->
+<div class="screen active" id="s0">
+  <svg class="map-fill" viewBox="0 0 314 660" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <rect width="314" height="660" fill="#0A0806"/>
+    <polygon points="0,365 138,348 102,488 0,508" fill="#0D1209"/>
+    <polygon points="218,0 314,0 314,138 268,112 232,62" fill="#0B1420"/>
+    <!-- major roads -->
+    <rect x="0" y="152" width="314" height="10" fill="#1E1A14"/>
+    <rect x="0" y="292" width="314" height="10" fill="#1E1A14"/>
+    <rect x="0" y="432" width="314" height="10" fill="#1E1A14"/>
+    <rect x="94" y="0" width="10" height="660" fill="#1E1A14"/>
+    <rect x="204" y="0" width="10" height="660" fill="#1E1A14"/>
+    <!-- minor roads -->
+    <rect x="0" y="76" width="314" height="4" fill="#161310"/>
+    <rect x="0" y="224" width="314" height="4" fill="#161310"/>
+    <rect x="0" y="364" width="314" height="4" fill="#161310"/>
+    <rect x="0" y="502" width="314" height="4" fill="#161310"/>
+    <rect x="44" y="0" width="4" height="660" fill="#161310"/>
+    <rect x="146" y="0" width="4" height="660" fill="#161310"/>
+    <rect x="254" y="0" width="4" height="660" fill="#161310"/>
+    <!-- buildings (warm near-black blocks) -->
+    <rect x="5" y="5" width="33" height="22" rx="1" fill="#131008"/>
+    <rect x="42" y="5" width="44" height="16" rx="1" fill="#131008"/>
+    <rect x="5" y="31" width="20" height="40" rx="1" fill="#131008"/>
+    <rect x="29" y="34" width="18" height="18" rx="1" fill="#131008"/>
+    <rect x="51" y="26" width="36" height="28" rx="1" fill="#131008"/>
+    <rect x="5" y="80" width="30" height="64" rx="1" fill="#131008"/>
+    <rect x="39" y="84" width="24" height="28" rx="1" fill="#131008"/>
+    <rect x="67" y="80" width="22" height="64" rx="1" fill="#131008"/>
+    <rect x="104" y="5" width="34" height="36" rx="1" fill="#131008"/>
+    <rect x="142" y="5" width="22" height="22" rx="1" fill="#131008"/>
+    <rect x="168" y="5" width="30" height="28" rx="1" fill="#131008"/>
+    <rect x="104" y="46" width="46" height="22" rx="1" fill="#131008"/>
+    <rect x="160" y="38" width="36" height="34" rx="1" fill="#131008"/>
+    <rect x="104" y="82" width="24" height="62" rx="1" fill="#131008"/>
+    <rect x="132" y="88" width="30" height="26" rx="1" fill="#131008"/>
+    <rect x="166" y="82" width="26" height="62" rx="1" fill="#131008"/>
+    <rect x="214" y="58" width="34" height="28" rx="1" fill="#131008"/>
+    <rect x="252" y="48" width="30" height="34" rx="1" fill="#131008"/>
+    <rect x="277" y="78" width="28" height="66" rx="1" fill="#131008"/>
+    <rect x="214" y="94" width="56" height="50" rx="1" fill="#131008"/>
+    <rect x="5" y="162" width="38" height="28" rx="1" fill="#131008"/>
+    <rect x="48" y="162" width="38" height="20" rx="1" fill="#131008"/>
+    <rect x="5" y="196" width="22" height="24" rx="1" fill="#131008"/>
+    <rect x="31" y="192" width="26" height="26" rx="1" fill="#131008"/>
+    <rect x="61" y="190" width="26" height="28" rx="1" fill="#131008"/>
+    <rect x="5" y="228" width="84" height="56" rx="1" fill="#131008"/>
+    <rect x="104" y="162" width="44" height="26" rx="1" fill="#131008"/>
+    <rect x="152" y="164" width="44" height="52" rx="1" fill="#131008"/>
+    <rect x="104" y="196" width="26" height="42" rx="1" fill="#131008"/>
+    <rect x="134" y="228" width="60" height="58" rx="1" fill="#131008"/>
+    <rect x="214" y="162" width="36" height="50" rx="1" fill="#131008"/>
+    <rect x="255" y="158" width="50" height="40" rx="1" fill="#131008"/>
+    <rect x="214" y="220" width="90" height="60" rx="1" fill="#131008"/>
+    <rect x="5" y="302" width="82" height="54" rx="1" fill="#131008"/>
+    <rect x="5" y="368" width="36" height="58" rx="1" fill="#131008"/>
+    <rect x="45" y="374" width="44" height="52" rx="1" fill="#131008"/>
+    <rect x="104" y="302" width="52" height="34" rx="1" fill="#131008"/>
+    <rect x="160" y="306" width="36" height="34" rx="1" fill="#131008"/>
+    <rect x="104" y="344" width="86" height="80" rx="1" fill="#131008"/>
+    <rect x="214" y="302" width="90" height="54" rx="1" fill="#131008"/>
+    <rect x="214" y="368" width="44" height="60" rx="1" fill="#131008"/>
+    <rect x="263" y="372" width="42" height="56" rx="1" fill="#131008"/>
+    <rect x="5" y="442" width="82" height="54" rx="1" fill="#131008"/>
+    <rect x="104" y="442" width="86" height="54" rx="1" fill="#131008"/>
+    <rect x="214" y="442" width="90" height="54" rx="1" fill="#131008"/>
+    <rect x="5" y="512" width="34" height="46" rx="1" fill="#131008"/>
+    <rect x="43" y="518" width="44" height="40" rx="1" fill="#131008"/>
+    <rect x="104" y="510" width="86" height="50" rx="1" fill="#131008"/>
+    <rect x="214" y="512" width="90" height="46" rx="1" fill="#131008"/>
+    <rect x="5" y="578" width="82" height="78" rx="1" fill="#131008"/>
+    <rect x="104" y="580" width="86" height="76" rx="1" fill="#131008"/>
+    <rect x="214" y="580" width="90" height="76" rx="1" fill="#131008"/>
+    <!-- business pins -->
+    <circle cx="26" cy="48" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="60" cy="36" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="128" cy="18" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="173" cy="46" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="238" cy="86" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="278" cy="108" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="40" cy="186" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="73" cy="208" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="118" cy="180" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="183" cy="198" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="248" cy="188" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="283" cy="238" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="28" cy="318" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="58" cy="346" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="138" cy="314" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="178" cy="356" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="238" cy="328" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="276" cy="406" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="42" cy="458" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="158" cy="474" r="2.5" fill="#3A3428" opacity=".8"/>
+    <circle cx="246" cy="460" r="2.5" fill="#3A3428" opacity=".8"/>
+    <!-- Historic marker pins — sign-post style (sign rect on a post) -->
+    <!-- PA blue sign = #003087 face, #C9A84C border & post -->
+    <!-- Pin 1 at (155,152) -->
+    <g>
+      <line x1="155" y1="152" x2="155" y2="165" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="145" y="135" width="20" height="14" rx="2" fill="#003087" stroke="#C9A84C" stroke-width="1.2"/>
+      <ellipse cx="155" cy="142" rx="9" ry="6" fill="rgba(201,168,76,.16)"/>
+    </g>
+    <!-- Pin 2 at (50,244) -->
+    <g>
+      <line x1="50" y1="244" x2="50" y2="257" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="40" y="227" width="20" height="14" rx="2" fill="#003087" stroke="#C9A84C" stroke-width="1.2"/>
+      <ellipse cx="50" cy="234" rx="9" ry="6" fill="rgba(201,168,76,.12)"/>
+    </g>
+    <!-- Pin 3 (KY black, different state) at (258,308) -->
+    <g>
+      <line x1="258" y1="308" x2="258" y2="321" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="248" y="291" width="20" height="14" rx="2" fill="#1A1200" stroke="#C9A84C" stroke-width="1.2"/>
+      <ellipse cx="258" cy="298" rx="9" ry="6" fill="rgba(201,168,76,.10)"/>
+    </g>
+    <!-- Pin 4 at (108,468) -->
+    <g>
+      <line x1="108" y1="468" x2="108" y2="481" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="98" y="451" width="20" height="14" rx="2" fill="#003087" stroke="#C9A84C" stroke-width="1.2"/>
+      <ellipse cx="108" cy="458" rx="9" ry="6" fill="rgba(201,168,76,.10)"/>
+    </g>
+    <!-- user location -->
+    <g transform="translate(155,292)">
+      <circle r="18" fill="rgba(201,168,76,.08)" class="pulse-ring"/>
+      <circle r="10" fill="rgba(201,168,76,.05)"/>
+      <circle r="5.5" fill="#C9A84C"/>
+      <circle r="2" fill="#0A0806"/>
+    </g>
+  </svg>
+
+  <!-- search overlay -->
+  <div class="search-bar">
+    <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="var(--ink2)" stroke-width="1.5"/><line x1="10" y1="10" x2="14" y2="14" stroke="var(--ink2)" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="search-ph">Search historic markers…</span>
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="opacity:.5"><rect x="1" y="2" width="12" height="2" rx="1" fill="var(--ink2)"/><rect x="3" y="6" width="8" height="2" rx="1" fill="var(--ink2)"/><rect x="5" y="10" width="4" height="2" rx="1" fill="var(--ink2)"/></svg>
+  </div>
+  <div class="layer-btn">
+    <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="6" width="16" height="2" rx="1" fill="var(--ink2)"/><rect x="1" y="10" width="16" height="2" rx="1" fill="var(--ink2)"/><polygon points="9,1 13,5 5,5" fill="var(--gold)"/><polygon points="9,17 13,13 5,13" fill="var(--ink3)"/></svg>
+  </div>
+  <nav class="nav-bar">
+    <div class="nav-item active">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="var(--gold)" stroke="var(--gold)"><use href="#ico-map"/></svg>
+      <span class="nav-dot"></span><span class="nav-label">Map</span>
+    </div>
+    <div class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-explore"/></svg>
+      <span class="nav-dot"></span><span class="nav-label">Explore</span>
+    </div>
+    <div class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-saved"/></svg>
+      <span class="nav-dot"></span><span class="nav-label">Saved</span>
+    </div>
+    <div class="nav-item">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-settings"/></svg>
+      <span class="nav-dot"></span><span class="nav-label">Settings</span>
+    </div>
+  </nav>
+</div>
+
+<!-- ══ SCREEN 1: Pin Selected ════════════════════════════════════════ -->
+<div class="screen" id="s1">
+  <svg class="map-fill" viewBox="0 0 314 660" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <rect width="314" height="660" fill="#0A0806"/>
+    <polygon points="0,365 138,348 102,488 0,508" fill="#0D1209"/>
+    <polygon points="218,0 314,0 314,138 268,112 232,62" fill="#0B1420"/>
+    <rect x="0" y="152" width="314" height="10" fill="#1E1A14"/>
+    <rect x="0" y="292" width="314" height="10" fill="#1E1A14"/>
+    <rect x="0" y="432" width="314" height="10" fill="#1E1A14"/>
+    <rect x="94" y="0" width="10" height="660" fill="#1E1A14"/>
+    <rect x="204" y="0" width="10" height="660" fill="#1E1A14"/>
+    <rect x="0" y="76" width="314" height="4" fill="#161310"/>
+    <rect x="0" y="224" width="314" height="4" fill="#161310"/>
+    <rect x="44" y="0" width="4" height="660" fill="#161310"/>
+    <rect x="146" y="0" width="4" height="660" fill="#161310"/>
+    <rect x="254" y="0" width="4" height="660" fill="#161310"/>
+    <rect x="5" y="5" width="82" height="140" rx="1" fill="#131008" opacity=".65"/>
+    <rect x="104" y="5" width="88" height="140" rx="1" fill="#131008" opacity=".65"/>
+    <rect x="214" y="55" width="92" height="90" rx="1" fill="#131008" opacity=".65"/>
+    <rect x="5" y="162" width="82" height="122" rx="1" fill="#131008" opacity=".65"/>
+    <rect x="104" y="162" width="88" height="122" rx="1" fill="#131008" opacity=".65"/>
+    <rect x="214" y="162" width="92" height="122" rx="1" fill="#131008" opacity=".65"/>
+    <!-- unselected pins dimmed -->
+    <g opacity=".4">
+      <line x1="50" y1="244" x2="50" y2="257" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="40" y="227" width="20" height="14" rx="2" fill="#003087" stroke="#C9A84C" stroke-width="1.2"/>
+    </g>
+    <g opacity=".4">
+      <line x1="258" y1="308" x2="258" y2="321" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="248" y="291" width="20" height="14" rx="2" fill="#1A1200" stroke="#C9A84C" stroke-width="1.2"/>
+    </g>
+    <!-- selected pin 1 with selection ring -->
+    <circle cx="155" cy="142" r="22" fill="rgba(201,168,76,.10)" stroke="rgba(201,168,76,.4)" stroke-width="1.5"/>
+    <circle cx="155" cy="142" r="14" fill="rgba(201,168,76,.06)"/>
+    <line x1="155" y1="152" x2="155" y2="165" stroke="#C9A84C" stroke-width="2" stroke-linecap="round"/>
+    <rect x="145" y="135" width="20" height="14" rx="2" fill="#003087" stroke="#C9A84C" stroke-width="1.8"/>
+    <ellipse cx="155" cy="142" rx="10" ry="7" fill="rgba(201,168,76,.28)"/>
+    <!-- distance callout -->
+    <rect x="166" y="120" width="50" height="19" rx="9.5" fill="#1C1914" stroke="rgba(201,168,76,.35)" stroke-width="1"/>
+    <text x="191" y="133" text-anchor="middle" font-family="DM Sans,sans-serif" font-size="10" font-weight="600" fill="#C9A84C">0.8 mi</text>
+    <!-- user location -->
+    <g transform="translate(155,292)">
+      <circle r="16" fill="rgba(201,168,76,.08)" class="pulse-ring"/>
+      <circle r="5.5" fill="#C9A84C"/>
+      <circle r="2" fill="#0A0806"/>
+    </g>
+  </svg>
+
+  <!-- reading indicator -->
+  <div style="position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:25;">
+    <div class="mic-pip">
+      <div class="mic-dot"></div>
+      Reading aloud
+      <div class="tts-wave" style="margin-left:4px;"><div class="tts-bar"></div><div class="tts-bar"></div><div class="tts-bar"></div><div class="tts-bar"></div><div class="tts-bar"></div></div>
+    </div>
+  </div>
+
+  <div class="pin-sheet">
+    <div class="sh-handle"></div>
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
+      <div>
+        <div style="display:flex;gap:5px;margin-bottom:6px;">
+          <span class="badge badge-pa">Pennsylvania</span>
+          <span class="badge badge-era">Revolutionary War</span>
+        </div>
+        <div class="marker-name">Forbes Road Crossing</div>
+      </div>
+      <div class="dist-pill" style="margin-top:4px;flex-shrink:0;">
+        <svg width="10" height="14" viewBox="0 0 10 14" fill="none"><line x1="5" y1="9" x2="5" y2="14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><rect x=".75" y="0" width="8.5" height="9" rx="1.5" fill="#003087" stroke="currentColor" stroke-width="1"/></svg>
+        0.8 mi
+      </div>
+    </div>
+    <p class="desc" style="margin-bottom:12px;">Gen. Forbes' army passed here in 1758 on the march to Fort Duquesne, cutting a new road through the Pennsylvania wilderness.</p>
+    <div class="btn-row">
+      <button class="btn btn-primary">Full Detail</button>
+      <button class="btn btn-ghost">Navigate</button>
+      <button class="btn btn-outline">
+        <svg width="12" height="13" viewBox="0 0 14 14" fill="none"><path d="M5 3h4a1 1 0 011 1v6l-3-1.5L4 10V4a1 1 0 011-1z" stroke="var(--ink2)" stroke-width="1.2" stroke-linejoin="round"/></svg>
+        Save
+      </button>
+    </div>
+  </div>
+  <nav class="nav-bar">
+    <div class="nav-item active"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--gold)" stroke="var(--gold)"><use href="#ico-map"/></svg><span class="nav-dot"></span><span class="nav-label">Map</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-explore"/></svg><span class="nav-dot"></span><span class="nav-label">Explore</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-saved"/></svg><span class="nav-dot"></span><span class="nav-label">Saved</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-settings"/></svg><span class="nav-dot"></span><span class="nav-label">Settings</span></div>
+  </nav>
+</div>
+
+<!-- ══ SCREEN 2: Explore ════════════════════════════════════════════ -->
+<div class="screen" id="s2">
+  <div class="explore-top">
+    <div class="explore-search">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none"><circle cx="6.5" cy="6.5" r="4.5" stroke="var(--ink2)" stroke-width="1.5"/><line x1="10" y1="10" x2="14" y2="14" stroke="var(--ink2)" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span style="flex:1;font-size:14px;color:var(--ink2);">Search markers, people, places…</span>
+    </div>
+    <div class="filter-chips">
+      <div class="chip active">All</div>
+      <div class="chip">People</div>
+      <div class="chip">Places</div>
+      <div class="chip">Events</div>
+      <div class="chip">Colonial</div>
+      <div class="chip">Civil War</div>
+      <div class="chip">Revolutionary</div>
+      <div class="chip">Industrial</div>
+      <div class="chip">Pennsylvania</div>
+    </div>
+  </div>
+  <div class="results-header">
+    <span class="results-count">247 markers nearby</span>
+    <span class="sort-btn">Distance ↓</span>
+  </div>
+  <div class="results-list">
+    <div class="result-card">
+      <div style="width:24px;padding-top:2px;flex-shrink:0;">
+        <svg width="16" height="22" viewBox="0 0 16 22"><line x1="8" y1="12" x2="8" y2="22" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/><rect x="0" y="0" width="16" height="12" rx="2" fill="#003087" stroke="#C9A84C" stroke-width="1.1"/></svg>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div class="result-name">Forbes Road Crossing</div>
+        <div class="result-meta"><span class="badge badge-pa" style="padding:2px 6px;font-size:9px;">PA</span><span class="rdot"></span><span>0.8 mi</span><span class="rdot"></span><span>Revolutionary War</span></div>
+      </div>
+    </div>
+    <div class="result-card">
+      <div style="width:24px;padding-top:2px;flex-shrink:0;">
+        <svg width="16" height="22" viewBox="0 0 16 22"><line x1="8" y1="12" x2="8" y2="22" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/><rect x="0" y="0" width="16" height="12" rx="2" fill="#003087" stroke="#C9A84C" stroke-width="1.1"/></svg>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div class="result-name">Braddock's Defeat, 1755</div>
+        <div class="result-meta"><span class="badge badge-pa" style="padding:2px 6px;font-size:9px;">PA</span><span class="rdot"></span><span>2.1 mi</span><span class="rdot"></span><span>Colonial Era</span></div>
+      </div>
+    </div>
+    <div class="result-card">
+      <div style="width:24px;padding-top:2px;flex-shrink:0;">
+        <svg width="16" height="22" viewBox="0 0 16 22"><line x1="8" y1="12" x2="8" y2="22" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/><rect x="0" y="0" width="16" height="12" rx="2" fill="#1A4D1A" stroke="#C9A84C" stroke-width="1.1"/></svg>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div class="result-name">Uniontown Iron Furnace</div>
+        <div class="result-meta"><span class="badge badge-pa" style="padding:2px 6px;font-size:9px;">PA</span><span class="rdot"></span><span>3.4 mi</span><span class="rdot"></span><span>Industrial</span></div>
+      </div>
+    </div>
+    <div class="result-card">
+      <div style="width:24px;padding-top:2px;flex-shrink:0;">
+        <svg width="16" height="22" viewBox="0 0 16 22"><line x1="8" y1="12" x2="8" y2="22" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/><rect x="0" y="0" width="16" height="12" rx="2" fill="#003087" stroke="#C9A84C" stroke-width="1.1"/></svg>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div class="result-name">Battle of Fort Necessity</div>
+        <div class="result-meta"><span class="badge badge-pa" style="padding:2px 6px;font-size:9px;">PA</span><span class="rdot"></span><span>5.0 mi</span><span class="rdot"></span><span>Colonial Era</span></div>
+      </div>
+    </div>
+    <div class="result-card">
+      <div style="width:24px;padding-top:2px;flex-shrink:0;">
+        <svg width="16" height="22" viewBox="0 0 16 22"><line x1="8" y1="12" x2="8" y2="22" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/><rect x="0" y="0" width="16" height="12" rx="2" fill="#2D1A00" stroke="#C9A84C" stroke-width="1.1"/></svg>
+      </div>
+      <div style="flex:1;min-width:0;">
+        <div class="result-name">National Road — Grantsville</div>
+        <div class="result-meta"><span class="badge" style="background:#1A3A1A;color:#7A9B80;padding:2px 6px;font-size:9px;border-radius:4px;font-weight:600;letter-spacing:.04em;">MD</span><span class="rdot"></span><span>11.2 mi</span><span class="rdot"></span><span>Transportation</span></div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav-bar">
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-map"/></svg><span class="nav-dot"></span><span class="nav-label">Map</span></div>
+    <div class="nav-item active"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--gold)" stroke="var(--gold)"><use href="#ico-explore"/></svg><span class="nav-dot"></span><span class="nav-label">Explore</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-saved"/></svg><span class="nav-dot"></span><span class="nav-label">Saved</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-settings"/></svg><span class="nav-dot"></span><span class="nav-label">Settings</span></div>
+  </nav>
+</div>
+
+<!-- ══ SCREEN 3: Nearby Alert ════════════════════════════════════════ -->
+<div class="screen" id="s3">
+  <svg class="map-fill" viewBox="0 0 314 660" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <rect width="314" height="660" fill="#0A0806"/>
+    <polygon points="0,365 138,348 102,488 0,508" fill="#0D1209"/>
+    <rect x="0" y="152" width="314" height="10" fill="#1E1A14"/>
+    <rect x="0" y="292" width="314" height="10" fill="#1E1A14"/>
+    <rect x="0" y="432" width="314" height="10" fill="#1E1A14"/>
+    <rect x="94" y="0" width="10" height="660" fill="#1E1A14"/>
+    <rect x="204" y="0" width="10" height="660" fill="#1E1A14"/>
+    <rect x="0" y="76" width="314" height="4" fill="#161310"/>
+    <rect x="0" y="224" width="314" height="4" fill="#161310"/>
+    <rect x="44" y="0" width="4" height="660" fill="#161310"/>
+    <rect x="146" y="0" width="4" height="660" fill="#161310"/>
+    <rect x="254" y="0" width="4" height="660" fill="#161310"/>
+    <rect x="5" y="5" width="82" height="140" rx="1" fill="#131008" opacity=".55"/>
+    <rect x="104" y="5" width="88" height="140" rx="1" fill="#131008" opacity=".55"/>
+    <rect x="214" y="5" width="92" height="140" rx="1" fill="#131008" opacity=".55"/>
+    <rect x="5" y="162" width="82" height="122" rx="1" fill="#131008" opacity=".55"/>
+    <rect x="104" y="162" width="88" height="122" rx="1" fill="#131008" opacity=".55"/>
+    <rect x="214" y="162" width="92" height="122" rx="1" fill="#131008" opacity=".55"/>
+    <!-- dotted route line user → marker -->
+    <line x1="155" y1="292" x2="155" y2="162" stroke="#C9A84C" stroke-width="2" stroke-dasharray="5,5" opacity=".55"/>
+    <!-- destination (glowing) -->
+    <circle cx="155" cy="152" r="24" fill="rgba(201,168,76,.10)" stroke="rgba(201,168,76,.35)" stroke-width="1.5"/>
+    <line x1="155" y1="152" x2="155" y2="166" stroke="#C9A84C" stroke-width="2" stroke-linecap="round"/>
+    <rect x="145" y="135" width="20" height="14" rx="2" fill="#003087" stroke="#C9A84C" stroke-width="1.8"/>
+    <ellipse cx="155" cy="142" rx="10" ry="7" fill="rgba(201,168,76,.3)"/>
+    <!-- user with heading triangle -->
+    <g transform="translate(155,292)">
+      <circle r="18" fill="rgba(201,168,76,.08)" class="pulse-ring"/>
+      <circle r="5.5" fill="#C9A84C"/>
+      <circle r="2" fill="#0A0806"/>
+      <polygon points="0,-18 -6,-8 6,-8" fill="#C9A84C" opacity=".5"/>
+    </g>
+  </svg>
+
+  <!-- mic indicator top-center -->
+  <div style="position:absolute;top:58px;left:50%;transform:translateX(-50%);z-index:25;">
+    <div class="mic-pip"><div class="mic-dot"></div>Listening</div>
+  </div>
+
+  <div class="alert-banner">
+    <div class="alert-approaching">Approaching Marker · 0.8 mi</div>
+    <div class="marker-name" style="font-size:20px;margin-bottom:4px;">Forbes Road Crossing</div>
+    <div class="alert-tts-row">
+      <p class="desc" style="font-size:12px;flex:1;margin-right:10px;line-height:1.45;">Gen. Forbes' army passed here in 1758, cutting a new road through the Pennsylvania wilderness toward Fort Duquesne.</p>
+      <div class="tts-wave"><div class="tts-bar"></div><div class="tts-bar"></div><div class="tts-bar"></div><div class="tts-bar"></div><div class="tts-bar"></div></div>
+    </div>
+    <div class="btn-row" style="margin-bottom:10px;">
+      <button class="btn btn-primary" style="font-size:11px;">More Info</button>
+      <button class="btn btn-ghost" style="font-size:11px;">Navigate Here</button>
+      <button class="btn btn-outline" style="font-size:11px;">Skip</button>
+    </div>
+    <div class="voice-hints">
+      <div class="voice-hint-label">Voice Commands</div>
+      <div class="voice-cmds">
+        <span class="vcmd">"more info"</span>
+        <span class="vcmd">"navigate here"</span>
+        <span class="vcmd">"skip"</span>
+        <span class="vcmd">"pause"</span>
+      </div>
+    </div>
+  </div>
+  <nav class="nav-bar">
+    <div class="nav-item active"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--gold)" stroke="var(--gold)"><use href="#ico-map"/></svg><span class="nav-dot"></span><span class="nav-label">Map</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-explore"/></svg><span class="nav-dot"></span><span class="nav-label">Explore</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-saved"/></svg><span class="nav-dot"></span><span class="nav-label">Saved</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-settings"/></svg><span class="nav-dot"></span><span class="nav-label">Settings</span></div>
+  </nav>
+</div>
+
+<!-- ══ SCREEN 4: GPS Navigation ══════════════════════════════════════ -->
+<div class="screen" id="s4">
+  <svg class="map-fill" viewBox="0 0 314 660" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <rect width="314" height="660" fill="#0A0806"/>
+    <polygon points="0,365 138,348 102,488 0,508" fill="#0D1209"/>
+    <rect x="0" y="152" width="314" height="10" fill="#1E1A14"/>
+    <rect x="0" y="292" width="314" height="10" fill="#1E1A14"/>
+    <rect x="0" y="432" width="314" height="10" fill="#1E1A14"/>
+    <rect x="94" y="0" width="10" height="660" fill="#1E1A14"/>
+    <rect x="204" y="0" width="10" height="660" fill="#1E1A14"/>
+    <rect x="0" y="76" width="314" height="4" fill="#161310"/>
+    <rect x="0" y="224" width="314" height="4" fill="#161310"/>
+    <rect x="44" y="0" width="4" height="660" fill="#161310"/>
+    <rect x="146" y="0" width="4" height="660" fill="#161310"/>
+    <rect x="254" y="0" width="4" height="660" fill="#161310"/>
+    <rect x="5" y="5" width="82" height="140" rx="1" fill="#131008" opacity=".5"/>
+    <rect x="104" y="5" width="88" height="140" rx="1" fill="#131008" opacity=".5"/>
+    <rect x="214" y="5" width="92" height="140" rx="1" fill="#131008" opacity=".5"/>
+    <rect x="5" y="162" width="82" height="122" rx="1" fill="#131008" opacity=".5"/>
+    <rect x="214" y="162" width="92" height="122" rx="1" fill="#131008" opacity=".5"/>
+    <!-- active route highlight (blue) -->
+    <path d="M155,380 L155,292 L155,162" stroke="#2A5AA0" stroke-width="7" stroke-linecap="round" fill="none" opacity=".6"/>
+    <path d="M155,380 L155,292 L155,162" stroke="#4A84D0" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+    <!-- destination pin -->
+    <circle cx="155" cy="152" r="20" fill="rgba(42,90,160,.18)" stroke="rgba(74,132,208,.45)" stroke-width="1.5"/>
+    <line x1="155" y1="152" x2="155" y2="166" stroke="#C9A84C" stroke-width="2" stroke-linecap="round"/>
+    <rect x="145" y="135" width="20" height="14" rx="2" fill="#003087" stroke="#C9A84C" stroke-width="1.8"/>
+    <!-- user with heading -->
+    <g transform="translate(155,380)">
+      <circle r="16" fill="rgba(201,168,76,.08)" class="pulse-ring"/>
+      <circle r="6" fill="#C9A84C"/>
+      <circle r="2.5" fill="#0A0806"/>
+      <polygon points="0,-20 -7,-8 7,-8" fill="#C9A84C" opacity=".55"/>
+    </g>
+  </svg>
+
+  <div class="nav-panel">
+    <div class="turn-row">
+      <div class="turn-icon">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 15V5M9 5l-5 5M9 5l5 5" stroke="var(--gold)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="turn-street">Continue on US-40 W</div>
+        <div class="turn-sub">Turn right on PA-281 in 1.2 mi</div>
+      </div>
+    </div>
+    <div class="route-prog"><div class="route-bar"></div></div>
+    <div class="nav-meta">
+      <span>38% complete</span>
+      <span>4.2 mi remaining</span>
+      <span>ETA 9 min</span>
+    </div>
+  </div>
+
+  <div class="pass-card">
+    <div class="pass-thumb">
+      <svg viewBox="0 0 42 52" width="42" height="52" xmlns="http://www.w3.org/2000/svg">
+        <rect width="42" height="52" fill="#003087"/>
+        <rect x="2" y="2" width="38" height="48" rx="1" fill="none" stroke="#C9A84C" stroke-width="1.5"/>
+        <text x="21" y="19" text-anchor="middle" font-family="Georgia,serif" font-size="5.5" fill="#C9A84C" font-weight="bold" letter-spacing="1">PENNSYLVANIA</text>
+        <line x1="5" y1="22" x2="37" y2="22" stroke="#C9A84C" stroke-width=".75"/>
+        <text x="21" y="31" text-anchor="middle" font-family="Georgia,serif" font-size="5" fill="#fff">Forbes Road</text>
+        <text x="21" y="39" text-anchor="middle" font-family="Georgia,serif" font-size="5" fill="#fff">Crossing</text>
+        <line x1="5" y1="43" x2="37" y2="43" stroke="#C9A84C" stroke-width=".75"/>
+        <text x="21" y="50" text-anchor="middle" font-family="Georgia,serif" font-size="4" fill="#C9A84C" letter-spacing="1">PHMC</text>
+      </svg>
+    </div>
+    <div style="flex:1;min-width:0;">
+      <div class="pass-arriving">Arriving in 2.1 mi</div>
+      <div class="pass-name">Forbes Road Crossing</div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px;color:var(--ink2);">
+        <div class="tts-wave" style="height:12px;"><div class="tts-bar" style="height:4px;"></div><div class="tts-bar" style="height:8px;"></div><div class="tts-bar" style="height:10px;"></div><div class="tts-bar" style="height:7px;"></div><div class="tts-bar" style="height:4px;"></div></div>
+        Reading aloud
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav-bar">
+    <div class="nav-item active"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--gold)" stroke="var(--gold)"><use href="#ico-map"/></svg><span class="nav-dot"></span><span class="nav-label">Map</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-explore"/></svg><span class="nav-dot"></span><span class="nav-label">Explore</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-saved"/></svg><span class="nav-dot"></span><span class="nav-label">Saved</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-settings"/></svg><span class="nav-dot"></span><span class="nav-label">Settings</span></div>
+  </nav>
+</div>
+
+<!-- ══ SCREEN 5: Marker Detail ══════════════════════════════════════ -->
+<div class="screen" id="s5">
+  <div class="topbar">
+    <div class="back-btn">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Map
+    </div>
+    <span class="topbar-title">Marker Detail</span>
+  </div>
+  <div class="detail-scroll">
+    <div class="sign-graphic">
+      <svg viewBox="0 0 274 96" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="274" height="96" fill="#003087"/>
+        <rect x="3" y="3" width="268" height="90" rx="2" fill="none" stroke="#C9A84C" stroke-width="2.5"/>
+        <rect x="5" y="5" width="264" height="86" rx="1.5" fill="none" stroke="#C9A84C" stroke-width=".75"/>
+        <text x="137" y="23" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" font-weight="bold" fill="#C9A84C" letter-spacing="3">PENNSYLVANIA</text>
+        <line x1="18" y1="28" x2="256" y2="28" stroke="#C9A84C" stroke-width="1"/>
+        <text x="137" y="48" text-anchor="middle" font-family="Georgia,serif" font-size="14.5" fill="#ffffff" font-weight="bold">Forbes Road Crossing</text>
+        <text x="137" y="65" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" fill="#c8d2e8">Gen. Forbes' army passed here, 1758</text>
+        <line x1="18" y1="71" x2="256" y2="71" stroke="#C9A84C" stroke-width="1"/>
+        <text x="137" y="85" text-anchor="middle" font-family="Georgia,serif" font-size="8.5" fill="#C9A84C" letter-spacing="1.2">PHMC · REVOLUTIONARY WAR</text>
+      </svg>
+    </div>
+    <!-- gallery dots -->
+    <div style="display:flex;justify-content:center;gap:5px;margin:10px 0 2px;">
+      <div style="width:20px;height:3px;border-radius:2px;background:var(--gold);"></div>
+      <div style="width:6px;height:3px;border-radius:2px;background:var(--ink3);"></div>
+      <div style="width:6px;height:3px;border-radius:2px;background:var(--ink3);"></div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-coords">39° 53′ 42.4″ N &nbsp;|&nbsp; 79° 44′ 18.6″ W</div>
+      <div style="display:flex;gap:5px;margin-bottom:8px;">
+        <span class="badge badge-pa">Pennsylvania</span>
+        <span class="badge badge-era">Revolutionary War</span>
+      </div>
+      <div class="marker-name-lg">Forbes Road Crossing</div>
+      <p class="detail-desc">General John Forbes led a British and colonial force of 6,000 men through this corridor in 1758, forging a new wagon road westward from Raystown through the Allegheny Mountains toward Fort Duquesne. Forbes Road became the primary artery of westward expansion through Pennsylvania and survives as the basis of the Lincoln Highway and US Route 30.</p>
+      <div class="detail-credit">Erected 1947 by the Pennsylvania Historical and Museum Commission.</div>
+      <div class="btn-row">
+        <button class="btn btn-primary">Directions</button>
+        <button class="btn btn-ghost">More Info</button>
+        <button class="btn btn-outline">
+          <svg width="12" height="13" viewBox="0 0 14 14" fill="none"><path d="M5 3h4a1 1 0 011 1v6l-3-1.5L4 10V4a1 1 0 011-1z" stroke="var(--ink2)" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          Save
+        </button>
+      </div>
+      <div class="inapp-note" style="margin-top:12px;">Opens within Waymark · <a href="#">Open in browser ↗</a></div>
+    </div>
+  </div>
+  <nav class="nav-bar">
+    <div class="nav-item active"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--gold)" stroke="var(--gold)"><use href="#ico-map"/></svg><span class="nav-dot"></span><span class="nav-label">Map</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-explore"/></svg><span class="nav-dot"></span><span class="nav-label">Explore</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-saved"/></svg><span class="nav-dot"></span><span class="nav-label">Saved</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-settings"/></svg><span class="nav-dot"></span><span class="nav-label">Settings</span></div>
+  </nav>
+</div>
+
+<!-- ══ SCREEN 6: Alert Settings ══════════════════════════════════════ -->
+<div class="screen" id="s6">
+  <div class="topbar">
+    <div class="back-btn">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8l5 5" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back
+    </div>
+    <span class="topbar-title">Alert Settings</span>
+  </div>
+  <div class="settings-scroll">
+    <div class="settings-section">
+      <div class="settings-label">Notifications</div>
+      <div class="settings-row" style="border-radius:10px 10px 0 0;">
+        <div><div class="row-label">Push Notifications</div><div class="row-sub">Alert when near a marker, even with app closed</div></div>
+        <div class="toggle"></div>
+      </div>
+      <div class="settings-row" style="border-top:1px solid var(--border);border-radius:0 0 10px 10px;">
+        <div><div class="row-label">Sound</div><div class="row-sub">Play chime when marker is detected</div></div>
+        <div class="toggle off"></div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-label">Alert Distance</div>
+      <div class="settings-row" style="border-radius:10px 10px 0 0;flex-direction:column;align-items:flex-start;gap:8px;">
+        <div class="row-label">Driving Mode</div>
+        <div class="seg" style="width:100%;">
+          <div class="seg-opt">0.5 mi</div>
+          <div class="seg-opt active">1 mi</div>
+          <div class="seg-opt">2 mi</div>
+        </div>
+      </div>
+      <div class="settings-row" style="border-top:1px solid var(--border);border-radius:0 0 10px 10px;flex-direction:column;align-items:flex-start;gap:8px;">
+        <div class="row-label">Walking / Biking</div>
+        <div class="seg" style="width:100%;">
+          <div class="seg-opt active">500 ft</div>
+          <div class="seg-opt">0.25 mi</div>
+          <div class="seg-opt">0.5 mi</div>
+        </div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-label">Categories</div>
+      <div style="background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div class="filter-chips" style="flex-wrap:wrap;gap:6px;">
+          <div class="chip active">People</div>
+          <div class="chip active">Places</div>
+          <div class="chip active">Events</div>
+          <div class="chip active">Colonial</div>
+          <div class="chip active">Revolutionary</div>
+          <div class="chip">Industrial</div>
+          <div class="chip active">Civil War</div>
+          <div class="chip">Modern</div>
+        </div>
+      </div>
+    </div>
+    <div class="settings-section">
+      <div class="settings-label">Exclusion Zones</div>
+      <div style="background:var(--surf);border:1px solid var(--border);border-radius:10px;padding:12px;">
+        <div class="seg" style="margin-bottom:10px;">
+          <div class="seg-opt active">Zip Code</div>
+          <div class="seg-opt">City</div>
+          <div class="seg-opt">Draw on Map</div>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <div style="flex:1;height:34px;background:var(--bg2);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;padding:0 10px;font-size:13px;color:var(--ink2);">Add zip code…</div>
+          <div style="width:56px;height:34px;background:var(--gold);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;cursor:pointer;">Add</div>
+        </div>
+        <div style="font-size:11px;color:var(--ink2);margin-bottom:6px;">No alerts within these zones:</div>
+        <div class="zone-chips">
+          <div class="zone-chip">19380 <span class="zone-x">×</span></div>
+          <div class="zone-chip">19382 <span class="zone-x">×</span></div>
+          <div class="zone-chip">Home — Chester, PA <span class="zone-x">×</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="nav-bar">
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-map"/></svg><span class="nav-dot"></span><span class="nav-label">Map</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-explore"/></svg><span class="nav-dot"></span><span class="nav-label">Explore</span></div>
+    <div class="nav-item"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--ink2)" stroke="var(--ink2)"><use href="#ico-saved"/></svg><span class="nav-dot"></span><span class="nav-label">Saved</span></div>
+    <div class="nav-item active"><svg width="20" height="20" viewBox="0 0 20 20" fill="var(--gold)" stroke="var(--gold)"><use href="#ico-settings"/></svg><span class="nav-dot"></span><span class="nav-label">Settings</span></div>
+  </nav>
+</div>
+
+</div><!-- phone-inner -->
+</div><!-- phone -->
+
+<script>
+function showS(n, btn) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('s' + n).classList.add('active');
+  document.querySelectorAll('.stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function setT(t, btn) {
+  document.documentElement.removeAttribute('data-theme');
+  if (t) document.documentElement.setAttribute('data-theme', t);
+  document.querySelectorAll('.ttab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+document.querySelectorAll('.pulse-ring').forEach(el => {
+  el.style.animationDelay = (Math.random() * 1.5) + 's';
+});
+</script>

@@ -1,0 +1,95 @@
+{
+  "expo": {
+    "name": "Waymark",
+    "slug": "waymark",
+    "version": "1.0.0",
+    "scheme": "waymark",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.waymark.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Waymark uses your location to find historical markers near you.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Waymark checks your location in the background so it can alert you to markers even when your screen is off.",
+        "NSMicrophoneUsageDescription": "Waymark listens for short voice commands so you can respond to marker alerts without touching your phone.",
+        "NSSpeechRecognitionUsageDescription": "Waymark converts your spoken commands into actions like 'more info' or 'navigate here'.",
+        "UIBackgroundModes": [
+          "location",
+          "fetch",
+          "processing",
+          "audio"
+        ]
+      }
+    },
+    "android": {
+      "package": "com.waymark.app",
+      "userInterfaceStyle": "automatic",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F0D0A",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION",
+        "RECORD_AUDIO",
+        "POST_NOTIFICATIONS",
+        "WAKE_LOCK",
+        "RECEIVE_BOOT_COMPLETED"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-web-browser",
+      "expo-font",
+      "expo-background-task",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0F0D0A",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true,
+          "locationWhenInUsePermission": "Waymark uses your location to find historical markers near you.",
+          "locationAlwaysAndWhenInUsePermission": "Waymark checks your location in the background so it can alert you to markers even when your screen is off."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#C9A84C"
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Waymark listens for short voice commands so you can respond to marker alerts without touching your phone.",
+          "speechRecognitionPermission": "Waymark converts your spoken commands into actions like 'more info' or 'navigate here'.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
