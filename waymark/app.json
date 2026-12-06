@@ -90,6 +90,13 @@
     ],
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "be07d9f9-ec57-47bc-811a-d783618560df"
+      }
+    },
+    "owner": "ddsr"
   }
 }
