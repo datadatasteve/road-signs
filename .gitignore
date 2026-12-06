@@ -1,1 +1,25 @@
+# dependencies
+node_modules/
+
+# Expo
+.expo/
+dist/
+web-build/
+
+# secrets — never commit (user rule, 2026-12-05)
+.env
+.env.*
+secrets.json
+*.secret
+google-maps-key*
+
+# native signing material
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# macOS
 .DS_Store
