@@ -43,6 +43,7 @@ yarn-error.*
 # secrets — never commit (user rule, 2026-12-05)
 .env
 .env.*
+!.env.example
 secrets.json
 *.secret
 google-maps-key*

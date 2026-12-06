@@ -71,20 +71,24 @@ npx eas-cli build -p android --profile preview
 
 ### One thing the APK needs: a Google Maps Android key
 
-Map *tiles* come from OpenStreetMap, Esri, and OpenTopoMap — free, keyless, and what you actually
-see. But `react-native-maps` renders through the Google Maps Android SDK, and that SDK needs an API
-key to initialise in a standalone build. Expo Go supplies its own key, which is why this only bites
-at APK time.
+`react-native-maps` renders through the Google Maps Android SDK, which needs an API key to
+initialise in a standalone build. Expo Go supplies its own key, which is why this only bites at
+APK time.
 
-Mobile map loads are free and unlimited, but Google requires a billing account on file to issue a
-key. Get one at [console.cloud.google.com](https://console.cloud.google.com) → enable **Maps SDK for
-Android** → create an API key, then add to `app.json`:
+Google requires a billing account on file to issue a key; personal-use map loads stay within the
+free tier (set a budget alert as a safety net). Get one at
+[console.cloud.google.com](https://console.cloud.google.com) → enable **Maps SDK for Android** →
+Credentials → create an API key.
 
-```json
-"android": {
-  "config": { "googleMaps": { "apiKey": "YOUR_KEY_HERE" } }
-}
-```
+**The key is a secret and is never committed.** [`app.config.js`](app.config.js) injects it from
+the environment at config-evaluation time; `app.json` stays secret-free, and the `android.config`
+block is filtered out of the public runtime config:
+
+- **Local** (`expo start`, `expo prebuild`, local builds): copy `.env.example` to `.env.local`
+  (gitignored) and paste the key. The Expo CLI loads `.env` files automatically.
+- **EAS cloud builds** (`.env.local` never reaches EAS's servers): store it in Expo Services —
+  `eas env:set --name GOOGLE_MAPS_API_KEY --value <key> --environment preview --visibility secret`
+  — and the `preview` profile in `eas.json` already declares `"environment": "preview"`.
 
 If you'd rather never have a card on file, `@maplibre/maplibre-react-native` is a drop-in-ish
 replacement that needs no key at all — but it doesn't run in Expo Go either, so you'd lose the
