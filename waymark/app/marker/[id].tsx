@@ -171,7 +171,7 @@ export default function MarkerDetailScreen() {
 
         <Text style={[styles.body, { color: c.ink2 }]}>
           {marker.description ??
-            'This marker’s location is recorded but its inscription isn’t. “More Info” opens HMDB, which usually has the full text.'}
+            'This marker’s location is recorded but its inscription isn’t. “More Info” opens the best source page we have — HMDB, OpenStreetMap, or the state database — which usually has the full text.'}
         </Text>
 
         {/* Every line of inscription text names its source. Nothing in this app

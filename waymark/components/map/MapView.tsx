@@ -179,8 +179,11 @@ export const WaymarkMap = forwardRef<WaymarkMapHandle, WaymarkMapProps>(function
     [loadForRegion],
   );
 
-  // Nearest-to-center markers get full pins; the rest become context dots.
-  // Broad views get dots only, and both pin and dot counts stay capped so the
+  // Documented markers — ones with an inscription the app can actually show —
+  // earn full pins; undocumented ones (recorded locations, unnamed memorials)
+  // render as faint context dots. That split is the map's honesty: a pin means
+  // there is something to read, and the map stops claiming every historic node
+  // is a roadside historical sign. Counts stay capped either way, so the
   // native view hierarchy never carries hundreds of custom markers.
   const { pins, dots } = useMemo(() => {
     const { latitude, longitude } = regionRef.current;
@@ -192,12 +195,11 @@ export const WaymarkMap = forwardRef<WaymarkMapHandle, WaymarkMapProps>(function
     if (regionRef.current.latitudeDelta > BROAD_ZOOM_DELTA) {
       return { pins: [] as MarkerRecord[], dots: ranked.slice(0, BROAD_DOT_CAP) };
     }
-    if (markers.length <= MAX_FULL_PINS) {
-      return { pins: markers, dots: [] as MarkerRecord[] };
-    }
+    const documented = ranked.filter((m) => (m.description ?? '').trim().length > 0);
+    const undocumented = ranked.filter((m) => (m.description ?? '').trim().length === 0);
     return {
-      pins: ranked.slice(0, MAX_FULL_PINS),
-      dots: ranked.slice(MAX_FULL_PINS, MAX_FULL_PINS + MAX_DOT_CAP),
+      pins: documented.slice(0, MAX_FULL_PINS),
+      dots: undocumented.slice(0, MAX_DOT_CAP),
     };
   }, [markers]);
 
@@ -249,17 +251,26 @@ export const WaymarkMap = forwardRef<WaymarkMapHandle, WaymarkMapProps>(function
         />
       )}
 
-      {/* Context dots for markers past the pin budget */}
+      {/* Context dots for undocumented markers. Deliberately faint — but still
+          tappable: a recorded location is worth a look even without an
+          inscription in the app, and the sheet behind it carries the
+          directions, the source link, and Save. */}
       {dots.map((m) => (
         <Marker
           key={`dot-${m.id}`}
           coordinate={{ latitude: m.lat, longitude: m.lon }}
           anchor={{ x: 0.5, y: 0.5 }}
           tracksViewChanges={false}
-          pointerEvents="none"
+          onPress={(e) => {
+            e.stopPropagation();
+            onSelectMarker?.(m);
+          }}
           zIndex={1}
         >
-          <View style={[styles.dot, { backgroundColor: c.poiDot }]} />
+          {/* Invisible hit area around the 5 px dot — fingertips aren't pixels. */}
+          <View style={styles.dotHit}>
+            <View style={[styles.dot, { backgroundColor: c.poiDot }]} />
+          </View>
         </Marker>
       ))}
 
@@ -355,6 +366,7 @@ export function LayerToggle({
 
 const styles = StyleSheet.create({
   dot: { width: 5, height: 5, borderRadius: 2.5, opacity: 0.8 },
+  dotHit: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
   userWrap: { width: 34, height: 34, alignItems: 'center', justifyContent: 'center' },
   userRing: {
     position: 'absolute',

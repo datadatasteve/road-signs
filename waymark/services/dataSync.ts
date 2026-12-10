@@ -10,6 +10,7 @@ import {
 import { STATE_NAMES, signColorFor } from '@/constants/stateColors';
 import { US_DOWNLOAD_TILES, stateFromCoords, type Bounds } from '@/constants/stateBounds';
 import { getDb, getMarkerCount, haversineMeters, setSetting } from '@/services/database';
+import { STATE_OPEN_DATA_SOURCES } from '@/services/stateData';
 
 /**
  * Overpass mirrors, tried in order. All are free and keyless; the main instance
@@ -609,6 +610,25 @@ export async function importAllMarkers(
     progress.duplicatesMerged += merged;
     progress.tilesDone++;
     progress.fraction = progress.tilesDone / tiles.length;
+    emit();
+  }
+
+  // Open-data state databases (Pennsylvania today; more states join the
+  // registry in services/stateData.ts). Best-effort, like the enrichment
+  // pass — a failed portal must not invalidate a completed OSM import.
+  for (const source of STATE_OPEN_DATA_SOURCES) {
+    if (signal?.aborted) throw new Error('Import cancelled');
+    progress.phase = 'importing';
+    progress.message = `Importing ${source.label} marker database…`;
+    emit();
+    try {
+      const records = await source.fetch(signal);
+      const { inserted, mergedIntoExisting } = await importFromSecondarySource(records);
+      progress.markersImported += inserted;
+      progress.duplicatesMerged += mergedIntoExisting;
+    } catch {
+      // Offline or the portal is down; the weekly refresh will retry.
+    }
     emit();
   }
 

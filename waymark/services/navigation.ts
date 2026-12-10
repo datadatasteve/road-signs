@@ -117,6 +117,7 @@ export function hmdbSearchUrl(name: string, state?: string | null): string {
  * the single biggest source of distrust in the content.
  */
 export function moreInfoUrl(marker: {
+  id?: string;
   name: string;
   state?: string | null;
   hmdb_id?: string | null;
@@ -133,6 +134,14 @@ export function moreInfoUrl(marker: {
       label: existing ? 'HMDB' : 'Official source',
       exact: true,
     };
+  }
+  // Markers imported from OSM always have a node page, and it carries whatever
+  // the mappers recorded (operator, dates, website) even when there is no
+  // inscription to show. A link that always exists beats a search that may
+  // come up empty — so it goes before the HMDB search fallback.
+  const osmNode = marker.id?.match(/^osm_(\d+)$/)?.[1];
+  if (osmNode) {
+    return { url: `https://www.openstreetmap.org/node/${osmNode}`, label: 'OpenStreetMap', exact: true };
   }
   return { url: hmdbSearchUrl(marker.name, marker.state), label: 'Search HMDB', exact: false };
 }
