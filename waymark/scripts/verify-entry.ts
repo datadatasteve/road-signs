@@ -18,3 +18,4 @@ export {
 export { matchCommand } from '@/services/voice';
 export { firstSentence } from '@/services/notifications';
 export { moreInfoUrl, hmdbMarkerUrl, hmdbSearchUrl } from '@/services/navigation';
+export { utmToLatLon, parseCsv, txRowToMarker } from '@/services/stateData';

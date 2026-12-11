@@ -289,5 +289,45 @@ check('first sentence extracted',
   m.firstSentence('Here lies the fort. It was built in 1750. More text.'));
 check('null description handled', typeof m.firstSentence(null) === 'string');
 
+console.log('\n--- Texas open data: UTM inverse, CSV parsing, row normalization ---');
+// Zone 31 central meridian is 3E: its false easting on the equator is (0, 3E).
+const zero = m.utmToLatLon(31, 500000, 0);
+check('equator at a zone central meridian -> (0, central meridian)',
+  zero !== null && Math.abs(zero.lat) < 1e-6 && Math.abs(zero.lon - 3) < 1e-6,
+  JSON.stringify(zero));
+// 1003 Rio Grande St, Austin: UTM 14 620382E 3349770N -> ~30.2736, -97.7484
+const austin = m.utmToLatLon(14, 620382, 3349770);
+check('Austin marker UTM inverts to its street address',
+  austin !== null && Math.abs(austin.lat - 30.2736) < 0.005 && Math.abs(austin.lon + 97.7484) < 0.005,
+  JSON.stringify(austin));
+check('UTM without a usable zone is null', m.utmToLatLon(NaN, 620382, 3349770) === null);
+
+const csv = m.parseCsv('MarkerNum,Title,MarkerText\r\n1,"Sampson, George W. Home","Line one\r\nline two, with comma"\r\n');
+check('CSV splits rows and unquotes fields',
+  csv.length === 2 && csv[0][1] === 'Title' && csv[1][1] === 'Sampson, George W. Home',
+  JSON.stringify(csv));
+check('CSV keeps newlines inside quoted inscription text',
+  csv[1][2] === 'Line one\nline two, with comma', JSON.stringify(csv[1][2]));
+
+const txHeader = ['MarkerNum', 'Title', 'MarkerText', 'Year', 'Utm_Zone', 'Utm_East', 'Utm_North'];
+const txRow = m.txRowToMarker(['2162', 'George W. Sampson Home', 'Built 1877 by Charles Holman.', '1982', '14', '620382', '3349770'], txHeader);
+check('TX row becomes a marker with state and inscription',
+  txRow !== null && txRow.state === 'TX' && txRow.description === 'Built 1877 by Charles Holman.' &&
+  txRow.erected_year === 1982 && txRow.erected_by === 'Texas Historical Commission',
+  JSON.stringify(txRow && { state: txRow.state, id: txRow.id }));
+check('TX marker id carries the state_ prefix', txRow !== null && txRow.id === 'state_tx_2162', txRow && txRow.id);
+const noText = m.txRowToMarker(['5', 'Blank Marker', '', '', '14', '620382', '3349770'], txHeader);
+check('marker without inscription keeps description null',
+  noText !== null && noText.description === null && noText.inscription_source === null);
+const noPos = m.txRowToMarker(['6', 'No Coords', 'text', '1900', '', '', ''], txHeader);
+check('marker without coordinates is dropped, not guessed', noPos === null);
+// The Comfort row with the impossible northing (inverts to ~48 N, in Canada).
+const canada = m.txRowToMarker(['999', 'Comfort Community Theatre', 'text', '1990', '14', '508897', '5315357'], txHeader);
+check('implausible UTM row outside Texas is dropped', canada === null);
+const border = m.txRowToMarker(['7', 'Brownsville Marker', 'text', '1990', '14', '610000', '2863000'], txHeader);
+check('real border marker inside the envelope survives',
+  border !== null && border.lat > 25.5 && border.lat < 36.9,
+  JSON.stringify(border && border.lat));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);
