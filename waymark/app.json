@@ -54,6 +54,7 @@
       "expo-web-browser",
       "expo-font",
       "expo-background-task",
+      "./plugins/withTrustedCertificates",
       [
         "expo-splash-screen",
         {

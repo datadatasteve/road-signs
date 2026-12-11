@@ -626,8 +626,11 @@ export async function importAllMarkers(
       const { inserted, mergedIntoExisting } = await importFromSecondarySource(records);
       progress.markersImported += inserted;
       progress.duplicatesMerged += mergedIntoExisting;
-    } catch {
-      // Offline or the portal is down; the weekly refresh will retry.
+    } catch (err) {
+      // Offline or the portal is down; the weekly refresh will retry. The
+      // warning goes to logcat so a silently-empty state import is diagnosable
+      // (the emulator's Texas import failed here once with nothing logged).
+      console.warn(`[waymark] ${source.key} import failed`, err);
     }
     emit();
   }

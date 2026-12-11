@@ -1,4 +1,4 @@
-import { unzipSync } from 'fflate';
+import { strFromU8, unzipSync } from 'fflate';
 import {
   deriveCategory,
   deriveConflict,
@@ -328,7 +328,10 @@ async function fetchTxMarkers(signal?: AbortSignal): Promise<NormalizedMarker[]>
   const entries = unzipSync(new Uint8Array(await res.arrayBuffer()));
   const firstName = Object.keys(entries)[0];
   if (!firstName) return [];
-  const text = new TextDecoder().decode(entries[firstName]);
+  // strFromU8 rather than TextDecoder: RN/Hermes does not always expose a
+  // global TextDecoder, and this was the one silent-failure candidate the
+  // emulator's Texas import had that the Pennsylvania one didn't.
+  const text = strFromU8(entries[firstName]);
 
   const rows = parseCsv(text);
   if (rows.length < 2) return [];
